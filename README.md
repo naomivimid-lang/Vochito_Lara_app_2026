@@ -1,166 +1,154 @@
-# Bochito – Envíos y Ventas
+# VOCHITO – Envíos y Ventas
 
-Aplicación web CRUD hecha con **Laravel 12** y **PostgreSQL** para gestionar los **productos** de tiendas locales y los **pedidos** de los clientes. Incluye validación del lado del servidor, mensajes en español, búsqueda, filtros, paginación y modo oscuro.
+## Descripción del proyecto
+
+**VOCHITO** es una aplicación web desarrollada con Laravel 12 que adapta el sistema original de Vochito a una estructura basada en el patrón Modelo-Vista-Controlador (MVC).
+
+El sistema está enfocado en la gestión de productos y pedidos de tiendas locales, además de contar con módulos para el seguimiento y administración de las operaciones.
+
+El proyecto forma parte de una práctica académica orientada al desarrollo web, el uso de rutas, vistas Blade, controladores, peticiones HTTP y operaciones CRUD.
+
+## Objetivo
+
+Desarrollar una aplicación web con Laravel que permita administrar productos y pedidos, conservar las interfaces del proyecto original y aplicar operaciones CRUD mediante una estructura organizada.
+
+## Tecnologías utilizadas
+
+- PHP 8.2 o superior.
+- Laravel 12.
+- Blade.
+- PostgreSQL.
+- HTML5 y CSS3.
+- JavaScript.
+- Bootstrap 5.3.
+- Font Awesome 6.5.
+- Git y GitHub.
+- Visual Studio Code.
 
 ## Funcionalidades
 
-**Productos** (`/productos`)
-- Alta, edición y eliminación, con búsqueda por nombre y paginación de 10 registros.
-- No permite nombres repetidos.
-- Un producto con pedidos no se puede eliminar. La app muestra un mensaje controlado en vez de un error.
-- Los productos inactivos no aparecen en el catálogo ni al registrar pedidos.
-- Cada alta, edición y eliminación queda registrada y se muestra al final de `/historial`, en "Cambios en productos" (los últimos 50, con hora de México).
+### Productos
 
-**Pedidos** (`/pedidos`)
-- Alta, edición y cancelación (eliminación), con confirmación antes de borrar.
-- Filtros por cliente, estatus y rango de fechas de entrega.
-- Cambio rápido de estatus desde la tabla: Orden recibida → En fabricación → Control de calidad → Empaquetado → En tránsito.
-- Validación de campos obligatorios, de cantidades (de 1 a 1000) y de la fecha de entrega, que debe ser futura al registrar.
+- Registrar productos.
+- Consultar el listado de productos.
+- Editar información de los productos.
+- Eliminar productos.
+- Buscar productos por nombre.
+- Consultar el catálogo de productos activos.
+- Evitar nombres de productos duplicados.
+- Impedir eliminar productos que tengan pedidos relacionados.
+- Registrar cada alta, edición y eliminación de productos y mostrarla en "Cambios en productos", al final de `/historial`.
 
-**Catálogo** (`/catalogo`): tarjetas con los productos activos, leídos de la base de datos.
+### Pedidos
 
-**Otros módulos del equipo**
-- **Incidencias** (`/incidencias`): registro y seguimiento de problemas en los pedidos.
-- **Notificaciones** (`/notificaciones`): avisos del sistema.
-- **Evidencias** (`/evidencias`): evidencias de entrega.
+- Registrar pedidos.
+- Consultar pedidos registrados.
+- Editar información de los pedidos.
+- Cancelar pedidos.
+- Filtrar por cliente, estatus y fechas de entrega.
+- Actualizar el estatus de los pedidos.
+- Validar cantidades y fechas de entrega.
 
-## Tecnologías
+### Usuarios y autenticación
 
-| Herramienta | Versión |
-|---|---|
-| PHP | 8.2 o superior |
-| Laravel | 12 |
-| PostgreSQL | 17 |
-| Bootstrap | 5.3 |
-| Font Awesome | 6.5 |
+- Inicio de sesión.
+- Registro de usuarios.
+- Cierre de sesión.
+- Administración de usuarios.
+- Edición y eliminación de cuentas.
+- Control de permisos de administrador.
+- Validación de credenciales.
 
-## Instalación
+### Otros módulos
 
-1. Clona el repositorio y entra a la carpeta:
+- Búsquedas e historial.
+- Incidencias.
+- Notificaciones.
+- Evidencias de entrega.
+- Cancelaciones y modificaciones.
+- Reportes de desempeño.
+- Tiempo de respuesta.
+- Contacto y ayuda.
+- Requerimientos no funcionales.
 
-   ```bash
-   git clone https://github.com/naomivimid-lang/Vochito_Lara_app_2026.git
-   cd Vochito_Lara_app_2026
-   ```
+## Estructura del proyecto
 
-2. Instala las dependencias de PHP:
-
-   ```bash
-   composer install
-   ```
-
-3. Copia el archivo de entorno y genera la llave de la aplicación:
-
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-   En Windows PowerShell, usa `Copy-Item .env.example .env` en lugar de `cp`.
-
-4. Crea la base de datos en PostgreSQL:
-
-   ```sql
-   CREATE DATABASE laravel;
-   ```
-
-   Después, en `.env`, ajusta `DB_USERNAME` y `DB_PASSWORD` con tu usuario de PostgreSQL. El archivo `.env` no se sube al repositorio.
-
-5. Crea las tablas y carga los datos de ejemplo (10 productos del catálogo, con un pedido cada uno):
-
-   ```bash
-   php artisan migrate --seed
-   ```
-
-6. Inicia el servidor y abre `http://127.0.0.1:8000`:
-
-   ```bash
-   php artisan serve
-   ```
-
-Para reiniciar la base con los datos de ejemplo, corre `php artisan migrate:fresh --seed`. Este comando borra todos los registros.
-
-## Estructura (MVC)
-
+```text
+Vochito_Lara_app_2026/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   ├── Middleware/
+│   │   └── Requests/
+│   └── Models/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+│   ├── css/
+│   ├── js/
+│   └── img/
+├── resources/
+│   └── views/
+│       ├── layouts/
+│       ├── partials/
+│       └── vochito/
+├── routes/
+│   └── web.php
+├── .env.example
+├── composer.json
+└── README.md
 ```
-app/
-├── Http/Controllers/
-│   ├── ProductoController.php    CRUD de productos y catálogo
-│   └── PedidoController.php      CRUD de pedidos y cambio de estatus
-├── Http/Requests/                Validaciones con mensajes en español
-│   ├── StoreProductoRequest.php / UpdateProductoRequest.php
-│   ├── StorePedidoRequest.php   / UpdatePedidoRequest.php
-│   └── ActualizarEstatusRequest.php
-└── Models/
-    ├── Producto.php              hasMany pedidos
-    └── Pedido.php                belongsTo producto, lista de estatus
-database/
-├── migrations/                   tablas productos y pedidos (llave foránea)
-├── factories/ProductoFactory.php
-└── seeders/ProductoSeeder.php
-resources/views/
-├── layouts/app.blade.php         menú, encabezado y pie comunes
-├── partials/flash.blade.php      mensajes de éxito y error
-├── productos/                    index, create, edit, _form
-├── pedidos/                      index, create, edit, _form
-└── vochito/                      páginas informativas y catálogo
-routes/web.php
-```
+
+## Operaciones CRUD
+
+Los módulos que administran registros utilizan las operaciones correspondientes:
+
+| Método HTTP | Operación | Descripción                                                        |
+| ----------- | --------- | ------------------------------------------------------------------ |
+| GET         | Read      | Consultar registros.                                               |
+| POST        | Create    | Registrar nuevos registros.                                        |
+| PUT         | Update    | Modificar registros existentes.                                    |
+| DELETE      | Delete    | Eliminar registros.                                                |
+| PATCH       | Update    | Actualizar parcialmente un registro, como el estatus de un pedido. |
+
+No todos los módulos requieren las cuatro operaciones; por ejemplo, las búsquedas y los reportes se enfocan principalmente en consultas.
 
 ## Base de datos
 
-| Tabla | Campos principales |
-|---|---|
-| `productos` | `nombre` (único), `descripcion`, `precio` decimal(10,2), `stock`, `activo` |
-| `pedidos` | `cliente`, `producto_id` (llave foránea que impide borrar el producto), `cantidad`, `entrega`, `estatus` |
-| `producto_cambios` | `producto` (nombre, sin llave foránea para conservar el registro al eliminar), `accion` (creado, editado o eliminado), `detalle` |
+La aplicación utiliza modelos y migraciones para organizar la información.
 
-Después de bajar cambios del repositorio, corre `php artisan migrate`. Sin la tabla `producto_cambios`, crear, editar o eliminar un producto da error.
+Entre las tablas utilizadas se encuentran:
 
-## Rutas principales
+| Tabla       | Información                                                 |
+| ----------- | ----------------------------------------------------------- |
+| productos   | Nombre, descripción, precio, stock y estado.                |
+| pedidos     | Cliente, producto relacionado, cantidad, entrega y estatus. |
+| solicitudes | Solicitudes de cancelación y modificación.                  |
+| users       | Información de usuarios y permisos.                         |
+| producto_cambios | Cambios hechos a los productos: nombre, acción (creado, editado o eliminado) y detalle. Sin llave foránea, para conservar el registro al eliminar el producto. |
 
-| Método | URL | Acción |
-|---|---|---|
-| GET | `/productos` | Lista y búsqueda de productos |
-| GET / POST | `/productos/create`, `/productos` | Registrar producto |
-| GET / PUT | `/productos/{id}/edit`, `/productos/{id}` | Editar producto |
-| DELETE | `/productos/{id}` | Eliminar producto |
-| GET | `/pedidos` | Lista y filtros de pedidos |
-| GET / POST | `/pedidos/create`, `/pedidos` | Registrar pedido |
-| GET / PUT | `/pedidos/{id}/edit`, `/pedidos/{id}` | Editar pedido |
-| PATCH | `/pedidos/{id}/estatus` | Cambiar estatus |
-| DELETE | `/pedidos/{id}` | Cancelar pedido |
-| GET | `/catalogo` | Catálogo de productos activos |
-| GET | `/historial` | Historial de pedidos y cambios en productos |
-| GET / POST / PUT / DELETE | `/incidencias` | CRUD de incidencias |
-| GET / POST / PUT / DELETE | `/notificaciones` | CRUD de notificaciones |
-| GET / POST / PUT / DELETE | `/evidencias` | CRUD de evidencias |
+La relación entre productos y pedidos se establece mediante la llave foránea `producto_id`. Las solicitudes se relacionan con los pedidos mediante `pedido_id`.
 
-Puedes ver la lista completa con `php artisan route:list`.
+## Instalación y ejecución
 
-## Seguridad
+### 1. Clonar el repositorio
 
-- Todos los formularios llevan `@csrf`, y los métodos PUT, PATCH y DELETE se envían con `@method`.
-- La validación ocurre en el servidor, con FormRequests.
-- Las consultas usan Eloquent con parámetros enlazados, sin SQL concatenado.
-- Las vistas imprimen con `{{ }}`, que escapa el HTML.
-- Las credenciales solo viven en `.env`, que está en `.gitignore`.
+```bash
+git clone https://github.com/naomivimid-lang/Vochito_Lara_app_2026.git
+```
 
-## Equipo
+### 2. Entrar a la carpeta
 
-| Integrante | Responsabilidad |
-|---|---|
-| Miguel Angel Guerrero Lopez(MAngelGL777) 2531126234 | Migraciones, modelos, validaciones y CRUD de productos y pedidos |
-| Vital Millán Dayra Naomi | |
-| Carpio Campos Rodrigo | |
-| Ortiz Salguero Geazul Guadalupe | |
-| Lorenzana Hernández Aarón Dahir | |
+```bash
+cd Vochito_Lara_app_2026
+```
 
-## Evidencia
+### 3. Instalar dependencias
 
-![Imagen del proyecto](public/img/fff1.png)
-
-![Imagen del proyecto](<Captura de pantalla 2026-11-04 145333.png>)
+```bash
+composer install
+```
 
 ### 4. Configurar el archivo de entorno
 
@@ -205,9 +193,85 @@ php artisan serve
 
 Abrir en el navegador:
 
-```
+```text
 http://127.0.0.1:8000
 ```
+
+---
+
+# Participaciones de los integrantes
+
+## MI PARTE
+
+**Nombre:** Rodrigo Carpio Campos.
+
+### Actividades desarrolladas
+
+Durante el desarrollo del proyecto VOCHITO – Envíos y Ventas, participé en la implementación y configuración de las siguientes funcionalidades:
+
+- **Módulo de autenticación:** implementación del inicio y cierre de sesión de usuarios.
+- **Registro de usuarios:** creación de la funcionalidad para registrar nuevas cuentas.
+- **CRUD de usuarios:** implementación de las operaciones para consultar, editar y eliminar usuarios.
+- **Control de acceso:** configuración de permisos para restringir el acceso al administrador.
+- **Controladores:** desarrollo y modificación de `AuthController` y `UserController`.
+- **Rutas:** configuración de rutas para el registro, inicio de sesión y administración de usuarios.
+- **Vistas Blade:** trabajo en las interfaces de inicio de sesión, registro y administración de usuarios.
+- **Validaciones:** implementación de validaciones para nombres, correos electrónicos y contraseñas.
+
+### Objetivo de mi participación
+
+Contribuir al desarrollo de la aplicación mediante la implementación de funcionalidades de autenticación y administración de usuarios, aplicando el patrón MVC de Laravel, las operaciones CRUD y el uso de Git para el control de versiones.
+
+### Capturas de pantalla de MIAS
+
+#### Página principal
+
+![Página principal](public/img/HG1.png)
+
+![Página principal](public/img/HHG2.png)
+
+---
+
+## Módulo de Cancelaciones, Modificaciones y Reportes
+
+**Nombre:** Lorenzana Hernández Aarón Dahir.
+
+### Actividades desarrolladas
+
+- **Cancelaciones y modificaciones (`/cancelacion`, `/modificacion`):** registro, consulta, filtrado por estado, aprobación, rechazo y eliminación de solicitudes mediante `SolicitudController`, usando un formulario reutilizable (`partials/form_solicitud.blade.php`) integrado al layout principal (`layouts/app.blade.php`).
+- **Validaciones y regla de negocio:** validación en el servidor con `StoreSolicitudRequest` y `UpdateSolicitudRequest`; bloqueo de solicitudes cuando el pedido ya está en estatus _En tránsito_ y cambio automático del pedido a _Cancelado_ al aprobar una cancelación.
+- **Reporte de desempeño (`/reporte-desempeno`):** cálculo de pedidos entregados a tiempo, retrasados y cancelados por rango de fechas mediante `ReporteController` y `GenerarReporteRequest`.
+- **Base de datos y rutas:** migración `solicitudes` con relación `belongsTo` / `hasMany` hacia `Pedido` (`pedido_id`), rutas RESTful con `Route::resource()` y datos de prueba en `SolicitudSeeder`.
+
+---
+
+## Mi participación: Integración del apartado Tiempo de respuesta
+
+**Nombre:** Geazul Guadalupe Ortiz Salguero.
+
+### Actividades desarrolladas
+
+Durante el desarrollo del proyecto VOCHITO – Envíos y Ventas, participé en la integración del acceso al apartado de Tiempo de respuesta dentro de la interfaz principal del sistema.
+
+Las actividades realizadas fueron:
+
+- **Integración del botón:** incorporación de la opción Tiempo de respuesta en el menú desplegable de Pedidos.
+- **Navegación de la interfaz:** organización del acceso para que los usuarios puedan localizar y abrir el apartado desde la pantalla principal.
+- **Vinculación de rutas:** conexión de la opción del menú con la ruta `vochito.tiempo_respuesta`.
+- **Integración de la vista Blade:** vinculación del acceso con la vista `tiempo_respuesta.blade.php`.
+- **Organización de la interfaz:** mejora de la navegación del sistema mediante la incorporación de una opción dentro del menú de Pedidos.
+
+### Objetivo de mi participación
+
+Facilitar el acceso al apartado de Tiempo de respuesta mediante su integración en el menú desplegable de Pedidos, mejorando la organización y navegación de la interfaz del sistema.
+
+### Aportación al proyecto
+
+Mi contribución se enfocó en la navegación de la aplicación web y la integración de una nueva opción en la interfaz principal, utilizando las rutas de Laravel y las vistas Blade para conectar los elementos visuales con las secciones correspondientes del sistema.
+
+![Menú de pedidos](public/img/menu.jpeg)
+
+![Tiempo de respuesta](public/img/Tiemporespuesta.jpeg)
 
 ---
 
@@ -256,10 +320,11 @@ Se resolvieron los conflictos para poder integrar en `main` las ramas de varios 
 - **PR #20 (`Vochito_Laravel_MAGL`):** CRUD de productos y pedidos, junto con incidencias, notificaciones y evidencias.
 - **PR #18 (`ActuRodrigo`):** se completaron el inicio de sesión, el registro, el cierre de sesión, la columna `is_admin`, el middleware `admin` y la administración de usuarios.
 - **PR #21 (`feature/consultas/Geazul`):** el módulo de consultas (búsquedas, historial y tiempo de respuesta) se adaptó a la tabla `pedidos`, sin migraciones duplicadas.
+- **Actualización de `Vochito_Laravel_MAGL` con el `main` más reciente:** se resolvieron los conflictos en `README.md`, `layouts/app.blade.php`, `historial.blade.php` y `routes/web.php`. Se conservaron las rutas protegidas con inicio de sesión, el menú con solicitudes y reportes, y el historial de pedidos reales con filtro y paginación del equipo. Encima se agregó la sección "Cambios en productos".
 
 ### Historial de cambios en productos
 
-**Problema:** al crear, editar o eliminar un producto no quedaba ningún registro, y la página de Historial solo mostraba pedidos de ejemplo.
+**Problema:** al crear, editar o eliminar un producto no quedaba ningún registro de qué había cambiado ni cuándo.
 
 **Qué se hizo:**
 
@@ -268,21 +333,13 @@ Se resolvieron los conflictos para poder integrar en `main` las ramas de varios 
   - Al crear, se guardan el precio y el stock.
   - Al editar, solo se guardan los campos que cambiaron, con su valor anterior y el nuevo (por ejemplo `precio: 10.00 → 12.00 · activo: Sí → No`). Si se guarda el formulario sin cambiar nada, no se registra.
   - Al eliminar, se guarda el nombre del producto.
-- **Sección "Cambios en productos"** al final de `/historial`, con los últimos 50 cambios del más reciente al más antiguo. Cada acción tiene su color: verde para Creado, naranja para Editado y rojo para Eliminado. Usa la misma tarjeta y tabla que el resto del sitio, así que el modo oscuro (`tema.css`) la cubre sin CSS nuevo.
-- **Prueba automática** `tests/Feature/ProductoCambiosTest.php`: crea, edita y elimina un producto y comprueba que los tres cambios aparezcan en el historial. Usa `DatabaseTransactions` para deshacer sus datos, porque las pruebas corren sobre la base real de PostgreSQL.
+- **Sección "Cambios en productos"** al final de `/historial`, debajo del historial de pedidos. `ConsultaController@historial` envía a la vista los últimos 50 cambios, del más reciente al más antiguo. Cada acción tiene su color: verde para Creado, naranja para Editado y rojo para Eliminado. Usa la misma tarjeta y tabla que el resto del sitio, así que el modo oscuro (`tema.css`) la cubre sin CSS nuevo.
+- **Prueba automática** `tests/Feature/ProductoCambiosTest.php`: con un usuario que inició sesión, crea, edita y elimina un producto y comprueba que los tres cambios aparezcan en el historial. Usa `DatabaseTransactions` para deshacer sus datos, porque las pruebas corren sobre la base real de PostgreSQL.
 
 ### Mejoras adicionales tras la revisión de código
 
 - **Hora de México en el historial:** la app guarda las fechas en UTC, así que un cambio hecho a las 13:00 aparecía a las 19:00. Ahora la fecha se convierte a `America/Mexico_City` solo al mostrarla, sin mover las fechas ya guardadas de los pedidos.
-- **Historial con el layout compartido:** `historial.blade.php` copiaba a mano el menú, el pie de página y los enlaces a CSS y JS. Ahora usa `layouts/app.blade.php` y pasó de 157 a 90 líneas. En el layout se agregó que "Pedidos" e "Historial" se marquen como activos en el menú al estar en esa página.
+- **Historial con el layout compartido:** `historial.blade.php` copiaba a mano el menú, el pie de página y los enlaces a CSS y JS. Ahora usa `layouts/app.blade.php` (con el menú de sesión del equipo) y conserva el filtro por estatus y la paginación de pedidos. En el layout se agregó que "Pedidos" e "Historial" se marquen como activos en el menú al estar en esa página.
 - **Detalles largos recortados:** como una descripción puede tener hasta 1000 caracteres, el detalle se recorta a 200 en la tabla. El texto completo se ve al pasar el mouse.
 - **Datos de ejemplo sin ruido:** `ProductoSeeder` usa `WithoutModelEvents`, así que `php artisan migrate:fresh --seed` ya no llena el historial con 10 productos "Creado".
-- **Documentación:** se agregaron al README la tabla `producto_cambios`, la ruta `/historial` y el aviso de correr `php artisan migrate` después de bajar cambios.
-
-### Ejecución de migraciones y datos de prueba
-
-Después de configurar la base de datos en el archivo `.env`:
-
-```bash
-php artisan migrate --seed
-```
+- **Documentación:** se agregaron al README la tabla `producto_cambios` y la nueva función en la lista de Productos. Después de bajar cambios hay que correr `php artisan migrate`: sin la tabla `producto_cambios`, crear, editar o eliminar un producto da error.

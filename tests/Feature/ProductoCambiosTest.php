@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Producto;
 use App\Models\ProductoCambio;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -14,6 +15,8 @@ class ProductoCambiosTest extends TestCase
 
     public function test_crear_editar_y_eliminar_quedan_en_el_historial(): void
     {
+        $this->actingAs(User::factory()->create()); // productos e historial requieren sesión
+
         $this->post('/productos', ['nombre' => 'Prueba historial', 'precio' => 10, 'stock' => 5, 'activo' => 1])->assertRedirect();
         $producto = Producto::where('nombre', 'Prueba historial')->firstOrFail();
 
