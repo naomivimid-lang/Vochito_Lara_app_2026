@@ -9,6 +9,7 @@ Aplicación web CRUD hecha con **Laravel 12** y **PostgreSQL** para gestionar lo
 - No permite nombres repetidos.
 - Un producto con pedidos no se puede eliminar. La app muestra un mensaje controlado en vez de un error.
 - Los productos inactivos no aparecen en el catálogo ni al registrar pedidos.
+- Cada alta, edición y eliminación queda registrada y se muestra al final de `/historial`, en "Cambios en productos" (los últimos 50, con hora de México).
 
 **Pedidos** (`/pedidos`)
 - Alta, edición y cancelación (eliminación), con confirmación antes de borrar.
@@ -112,6 +113,9 @@ routes/web.php
 |---|---|
 | `productos` | `nombre` (único), `descripcion`, `precio` decimal(10,2), `stock`, `activo` |
 | `pedidos` | `cliente`, `producto_id` (llave foránea que impide borrar el producto), `cantidad`, `entrega`, `estatus` |
+| `producto_cambios` | `producto` (nombre, sin llave foránea para conservar el registro al eliminar), `accion` (creado, editado o eliminado), `detalle` |
+
+Después de bajar cambios del repositorio, corre `php artisan migrate`. Sin la tabla `producto_cambios`, crear, editar o eliminar un producto da error.
 
 ## Rutas principales
 
@@ -127,6 +131,7 @@ routes/web.php
 | PATCH | `/pedidos/{id}/estatus` | Cambiar estatus |
 | DELETE | `/pedidos/{id}` | Cancelar pedido |
 | GET | `/catalogo` | Catálogo de productos activos |
+| GET | `/historial` | Historial de pedidos y cambios en productos |
 | GET / POST / PUT / DELETE | `/incidencias` | CRUD de incidencias |
 | GET / POST / PUT / DELETE | `/notificaciones` | CRUD de notificaciones |
 | GET / POST / PUT / DELETE | `/evidencias` | CRUD de evidencias |
@@ -251,6 +256,28 @@ Se resolvieron los conflictos para poder integrar en `main` las ramas de varios 
 - **PR #20 (`Vochito_Laravel_MAGL`):** CRUD de productos y pedidos, junto con incidencias, notificaciones y evidencias.
 - **PR #18 (`ActuRodrigo`):** se completaron el inicio de sesión, el registro, el cierre de sesión, la columna `is_admin`, el middleware `admin` y la administración de usuarios.
 - **PR #21 (`feature/consultas/Geazul`):** el módulo de consultas (búsquedas, historial y tiempo de respuesta) se adaptó a la tabla `pedidos`, sin migraciones duplicadas.
+
+### Historial de cambios en productos
+
+**Problema:** al crear, editar o eliminar un producto no quedaba ningún registro, y la página de Historial solo mostraba pedidos de ejemplo.
+
+**Qué se hizo:**
+
+- **Tabla nueva `producto_cambios`** (`2026_12_05_000000_create_producto_cambios_table.php`) con el nombre del producto, la acción (creado, editado o eliminado) y el detalle. No tiene llave foránea para que el registro se conserve aunque el producto se elimine.
+- **Modelo `ProductoCambio`** y registro automático desde el modelo `Producto` (eventos `created`, `updated` y `deleted`). Así se registra cualquier cambio, venga de donde venga.
+  - Al crear, se guardan el precio y el stock.
+  - Al editar, solo se guardan los campos que cambiaron, con su valor anterior y el nuevo (por ejemplo `precio: 10.00 → 12.00 · activo: Sí → No`). Si se guarda el formulario sin cambiar nada, no se registra.
+  - Al eliminar, se guarda el nombre del producto.
+- **Sección "Cambios en productos"** al final de `/historial`, con los últimos 50 cambios del más reciente al más antiguo. Cada acción tiene su color: verde para Creado, naranja para Editado y rojo para Eliminado. Usa la misma tarjeta y tabla que el resto del sitio, así que el modo oscuro (`tema.css`) la cubre sin CSS nuevo.
+- **Prueba automática** `tests/Feature/ProductoCambiosTest.php`: crea, edita y elimina un producto y comprueba que los tres cambios aparezcan en el historial. Usa `DatabaseTransactions` para deshacer sus datos, porque las pruebas corren sobre la base real de PostgreSQL.
+
+### Mejoras adicionales tras la revisión de código
+
+- **Hora de México en el historial:** la app guarda las fechas en UTC, así que un cambio hecho a las 13:00 aparecía a las 19:00. Ahora la fecha se convierte a `America/Mexico_City` solo al mostrarla, sin mover las fechas ya guardadas de los pedidos.
+- **Historial con el layout compartido:** `historial.blade.php` copiaba a mano el menú, el pie de página y los enlaces a CSS y JS. Ahora usa `layouts/app.blade.php` y pasó de 157 a 90 líneas. En el layout se agregó que "Pedidos" e "Historial" se marquen como activos en el menú al estar en esa página.
+- **Detalles largos recortados:** como una descripción puede tener hasta 1000 caracteres, el detalle se recorta a 200 en la tabla. El texto completo se ve al pasar el mouse.
+- **Datos de ejemplo sin ruido:** `ProductoSeeder` usa `WithoutModelEvents`, así que `php artisan migrate:fresh --seed` ya no llena el historial con 10 productos "Creado".
+- **Documentación:** se agregaron al README la tabla `producto_cambios`, la ruta `/historial` y el aviso de correr `php artisan migrate` después de bajar cambios.
 
 ### Ejecución de migraciones y datos de prueba
 

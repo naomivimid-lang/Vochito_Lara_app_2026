@@ -22,7 +22,9 @@ Route::view('/nosotros', 'vochito.nosotros')->name('vochito.nosotros');
 Route::view('/servicios', 'vochito.servicios')->name('vochito.servicios');
 Route::get('/catalogo', [ProductoController::class, 'catalogo'])->name('vochito.catalogo');
 Route::view('/busquedas', 'vochito.busquedas')->name('vochito.busquedas');
-Route::view('/historial', 'vochito.historial')->name('vochito.historial');
+Route::get('/historial', fn () => view('vochito.historial', [
+    'cambios' => \App\Models\ProductoCambio::latest('id')->take(50)->get(),
+]))->name('vochito.historial');
 
 // CRUD de Notificaciones
 Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('vochito.notificaciones');

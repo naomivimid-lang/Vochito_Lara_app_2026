@@ -4,10 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\Pedido;
 use App\Models\Producto;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ProductoSeeder extends Seeder
 {
+    // Los datos de ejemplo no son cambios hechos por un usuario: no se registran en el historial.
+    use WithoutModelEvents;
+
     /**
      * Crea los productos del catálogo de tiendas locales y un pedido para cada uno.
      */

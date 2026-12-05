@@ -32,12 +32,12 @@
             <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('vochito.catalogo')]) href="{{ route('vochito.catalogo') }}"><i class="fa-solid fa-basket-shopping"></i> Catálogo</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ route('vochito.busquedas') }}"><i class="fa-solid fa-magnifying-glass"></i> Búsquedas</a></li>
             <li class="nav-item dropdown">
-              <a @class(['nav-link', 'dropdown-toggle', 'active' => request()->routeIs('pedidos.*', 'productos.*')]) href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-clipboard-list"></i> Pedidos</a>
+              <a @class(['nav-link', 'dropdown-toggle', 'active' => request()->routeIs('pedidos.*', 'productos.*', 'vochito.historial')]) href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-clipboard-list"></i> Pedidos</a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><a @class(['dropdown-item', 'active' => request()->routeIs('pedidos.create')]) href="{{ route('pedidos.create') }}"><i class="fa-solid fa-file-circle-plus fa-fw"></i> Registrar pedido</a></li>
                 <li><a @class(['dropdown-item', 'active' => request()->routeIs('pedidos.index', 'pedidos.edit')]) href="{{ route('pedidos.index') }}"><i class="fa-solid fa-list-check fa-fw"></i> Estatus y búsqueda</a></li>
                 <li><a @class(['dropdown-item', 'active' => request()->routeIs('productos.*')]) href="{{ route('productos.index') }}"><i class="fa-solid fa-box fa-fw"></i> Productos</a></li>
-                <li><a class="dropdown-item" href="{{ route('vochito.historial') }}"><i class="fa-solid fa-clock-rotate-left fa-fw"></i> Historial</a></li>
+                <li><a @class(['dropdown-item', 'active' => request()->routeIs('vochito.historial')]) href="{{ route('vochito.historial') }}"><i class="fa-solid fa-clock-rotate-left fa-fw"></i> Historial</a></li>
                 <li><a class="dropdown-item" href="{{ route('vochito.notificaciones') }}"><i class="fa-solid fa-bell fa-fw"></i> Notificaciones</a></li>
                 <li><hr class="dropdown-divider" /></li>
                 <li><a class="dropdown-item" href="{{ route('vochito.incidencias') }}"><i class="fa-solid fa-triangle-exclamation fa-fw"></i> Registrar incidencia</a></li>
