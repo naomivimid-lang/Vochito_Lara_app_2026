@@ -34,6 +34,7 @@
 
 <div class="col-12">
     <div class="form-check form-switch">
+        <input type="hidden" name="activo" value="0">
         <input type="checkbox" id="activo" name="activo" value="1" role="switch"
                class="form-check-input @error('activo') is-invalid @enderror"
                @checked(old('activo', $producto->activo ?? true))>

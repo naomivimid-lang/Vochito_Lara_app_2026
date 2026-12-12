@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pedido;
+use App\Models\ProductoCambio;
 use Illuminate\Http\Request;
 
 class ConsultaController extends Controller
@@ -68,6 +69,7 @@ class ConsultaController extends Controller
         return view('vochito.historial', [
             'pedidos' => $pedidos,
             'estatusSeleccionado' => $estatus,
+            'cambios' => ProductoCambio::latest('id')->take(50)->get(),
         ]);
     }
 
