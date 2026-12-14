@@ -7,10 +7,18 @@ use Illuminate\Http\Request;
 
 class IncidenciaController extends Controller
 {
-    // Mostrar todas las incidencias
+    // Mostrar las incidencias del usuario o todas si es administrador
     public function index()
     {
-        $incidencias = Incidencia::latest()->get();
+        $usuario = auth()->user();
+
+        if ($usuario->is_admin) {
+            $incidencias = Incidencia::latest()->get();
+        } else {
+            $incidencias = Incidencia::where('user_id', $usuario->id)
+                ->latest()
+                ->get();
+        }
 
         return view('vochito.incidencias', compact('incidencias'));
     }
@@ -31,6 +39,8 @@ class IncidenciaController extends Controller
             'nueva_fecha_estimada' => 'required|date|after:now',
         ]);
 
+        $datos['user_id'] = auth()->id();
+
         Incidencia::create($datos);
 
         return redirect()
@@ -41,7 +51,7 @@ class IncidenciaController extends Controller
     // Actualizar una incidencia
     public function update(Request $request, $id)
     {
-        $incidencia = Incidencia::findOrFail($id);
+        $incidencia = $this->buscarIncidencia($id);
 
         $datos = $request->validate([
             'orden_compra' => [
@@ -66,12 +76,25 @@ class IncidenciaController extends Controller
     // Eliminar una incidencia
     public function destroy($id)
     {
-        $incidencia = Incidencia::findOrFail($id);
+        $incidencia = $this->buscarIncidencia($id);
 
         $incidencia->delete();
 
         return redirect()
             ->route('vochito.incidencias')
             ->with('success', 'Incidencia eliminada correctamente.');
+    }
+
+    // Buscar una incidencia respetando los permisos
+    private function buscarIncidencia($id)
+    {
+        $usuario = auth()->user();
+
+        if ($usuario->is_admin) {
+            return Incidencia::findOrFail($id);
+        }
+
+        return Incidencia::where('user_id', $usuario->id)
+            ->findOrFail($id);
     }
 }

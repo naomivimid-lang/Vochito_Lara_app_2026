@@ -8,18 +8,22 @@ use Illuminate\Support\Facades\Storage;
 
 class EvidenciaController extends Controller
 {
-    // Mostrar todas las evidencias
     public function index()
     {
-        $evidencias = Evidencia::latest()->get();
+        if (auth()->user()->is_admin) {
+            $evidencias = Evidencia::latest()->get();
+        } else {
+            $evidencias = Evidencia::where('user_id', auth()->id())
+                ->latest()
+                ->get();
+        }
 
         return view('vochito.evidencias', compact('evidencias'));
     }
 
-    // Registrar evidencia
     public function store(Request $request)
     {
-        $request->validate([
+        $datos = $request->validate([
             'orden_compra' => ['required', 'regex:/^[Pp][Oo]-[0-9]{4}-[0-9]{4}$/'],
             'recibe' => 'required|string|min:3|max:150',
             'fecha_entrega' => 'required|date',
@@ -30,23 +34,23 @@ class EvidenciaController extends Controller
         $rutaFoto = $request->file('foto')->store('evidencias', 'public');
 
         Evidencia::create([
-            'orden_compra' => strtoupper($request->orden_compra),
-            'recibe' => $request->recibe,
-            'fecha_entrega' => $request->fecha_entrega,
+            'user_id' => auth()->id(),
+            'orden_compra' => strtoupper($datos['orden_compra']),
+            'recibe' => $datos['recibe'],
+            'fecha_entrega' => $datos['fecha_entrega'],
             'foto' => $rutaFoto,
-            'comentarios' => $request->comentarios,
+            'comentarios' => $datos['comentarios'] ?? null,
         ]);
 
         return redirect()->route('vochito.evidencias')
             ->with('success', 'Evidencia registrada correctamente.');
     }
 
-    // Actualizar evidencia
     public function update(Request $request, $id)
     {
-        $evidencia = Evidencia::findOrFail($id);
+        $evidencia = $this->buscarEvidencia($id);
 
-        $request->validate([
+        $datos = $request->validate([
             'orden_compra' => ['required', 'regex:/^[Pp][Oo]-[0-9]{4}-[0-9]{4}$/'],
             'recibe' => 'required|string|min:3|max:150',
             'fecha_entrega' => 'required|date',
@@ -54,10 +58,8 @@ class EvidenciaController extends Controller
             'comentarios' => 'nullable|string|max:1000',
         ]);
 
-        // Guardar la nueva fotografía antes de eliminar la anterior
         if ($request->hasFile('foto')) {
             $rutaAnterior = $evidencia->foto;
-
             $rutaNueva = $request->file('foto')->store('evidencias', 'public');
 
             if ($rutaNueva) {
@@ -69,31 +71,37 @@ class EvidenciaController extends Controller
             }
         }
 
-        $evidencia->orden_compra = strtoupper($request->orden_compra);
-        $evidencia->recibe = $request->recibe;
-        $evidencia->fecha_entrega = $request->fecha_entrega;
-        $evidencia->comentarios = $request->comentarios;
-
+        $evidencia->orden_compra = strtoupper($datos['orden_compra']);
+        $evidencia->recibe = $datos['recibe'];
+        $evidencia->fecha_entrega = $datos['fecha_entrega'];
+        $evidencia->comentarios = $datos['comentarios'] ?? null;
         $evidencia->save();
 
         return redirect()->route('vochito.evidencias')
             ->with('success', 'Evidencia actualizada correctamente.');
     }
 
-    // Eliminar evidencia
     public function destroy($id)
     {
-        $evidencia = Evidencia::findOrFail($id);
+        $evidencia = $this->buscarEvidencia($id);
 
-        // Eliminar la fotografía del almacenamiento
         if ($evidencia->foto) {
             Storage::disk('public')->delete($evidencia->foto);
         }
 
-        // Eliminar el registro
         $evidencia->delete();
 
         return redirect()->route('vochito.evidencias')
             ->with('success', 'Evidencia eliminada correctamente.');
+    }
+
+    private function buscarEvidencia($id)
+    {
+        if (auth()->user()->is_admin) {
+            return Evidencia::findOrFail($id);
+        }
+
+        return Evidencia::where('user_id', auth()->id())
+            ->findOrFail($id);
     }
 }

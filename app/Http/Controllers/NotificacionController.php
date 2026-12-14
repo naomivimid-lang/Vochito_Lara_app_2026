@@ -7,10 +7,18 @@ use Illuminate\Http\Request;
 
 class NotificacionController extends Controller
 {
-    // Mostrar todas las notificaciones
+    // Mostrar las notificaciones del usuario
     public function index()
     {
-        $notificaciones = Notificacion::latest()->get();
+        $usuario = auth()->user();
+
+        if ($usuario->is_admin) {
+            $notificaciones = Notificacion::latest()->get();
+        } else {
+            $notificaciones = Notificacion::where('user_id', $usuario->id)
+                ->latest()
+                ->get();
+        }
 
         return view('vochito.notificaciones', compact('notificaciones'));
     }
@@ -25,6 +33,8 @@ class NotificacionController extends Controller
             'tipo' => 'required|in:Entrega,Cambio de estatus,Incidencia',
         ]);
 
+        $datos['user_id'] = auth()->id();
+
         Notificacion::create($datos);
 
         return redirect()->route('vochito.notificaciones')
@@ -34,6 +44,8 @@ class NotificacionController extends Controller
     // Actualizar una notificación
     public function update(Request $request, $id)
     {
+        $notificacion = $this->buscarNotificacion($id);
+
         $datos = $request->validate([
             'orden_compra' => ['required', 'regex:/^[Pp][Oo]-[0-9]{4}-[0-9]{4}$/'],
             'titulo' => 'required|string|max:255',
@@ -42,7 +54,6 @@ class NotificacionController extends Controller
             'leida' => 'required|boolean',
         ]);
 
-        $notificacion = Notificacion::findOrFail($id);
         $notificacion->update($datos);
 
         return redirect()->route('vochito.notificaciones')
@@ -52,10 +63,23 @@ class NotificacionController extends Controller
     // Eliminar una notificación
     public function destroy($id)
     {
-        $notificacion = Notificacion::findOrFail($id);
+        $notificacion = $this->buscarNotificacion($id);
         $notificacion->delete();
 
         return redirect()->route('vochito.notificaciones')
             ->with('success', 'Notificación eliminada correctamente.');
+    }
+
+    // Buscar una notificación según el usuario
+    private function buscarNotificacion($id)
+    {
+        $usuario = auth()->user();
+
+        if ($usuario->is_admin) {
+            return Notificacion::findOrFail($id);
+        }
+
+        return Notificacion::where('user_id', $usuario->id)
+            ->findOrFail($id);
     }
 }

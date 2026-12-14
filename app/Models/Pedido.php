@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class Pedido extends Model
 {
     public const ESTATUS = [
-        'Orden recibida', 'En fabricación', 'Control de calidad', 'Empaquetado', 'En tránsito',
+        'Orden recibida',
+        'En fabricación',
+        'Control de calidad',
+        'Empaquetado',
+        'En tránsito'
     ];
 
-    // Color del badge de Bootstrap por estatus (mismo mapa que js/datos.js)
     public const COLOR_ESTATUS = [
         'Orden recibida' => 'secondary',
         'En fabricación' => 'warning',
@@ -20,10 +23,16 @@ class Pedido extends Model
         'Cancelado' => 'danger',
     ];
 
-    protected $fillable = ['cliente', 'producto_id', 'cantidad', 'entrega', 'estatus'];
+    protected $fillable = [
+        'cliente',
+        'producto_id',
+        'cantidad',
+        'entrega',
+        'estatus'
+    ];
 
     protected $casts = [
-        'entrega' => 'datetime',
+        'entrega' => 'datetime'
     ];
 
     public function producto()
@@ -31,23 +40,24 @@ class Pedido extends Model
         return $this->belongsTo(Producto::class);
     }
 
-    /**
-     * Solicitudes de cancelación o modificación asociadas al pedido.
-     */
     public function solicitudes()
     {
         return $this->hasMany(Solicitud::class, 'pedido_id');
     }
 
-    /**
-     * Resuelve el número de PO en formato corto o completo hacia un Pedido existente.
-     */
-    public static function buscarPorPo(string $po): ?self
+    // Usuario propietario del pedido
+    public function usuario()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public static function buscarPorPo(string $po, int $userId): ?self
     {
         if (preg_match('/(\d{1,6})$/', trim($po), $matches)) {
             $id = (int) $matches[1];
+
             if ($id > 0) {
-                return self::find($id);
+                return self::where('user_id', $userId)->find($id);
             }
         }
 

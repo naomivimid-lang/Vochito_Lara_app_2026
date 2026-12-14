@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Models\Producto;
 use App\Models\ProductoCambio;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 // DatabaseTransactions (no RefreshDatabase): phpunit.xml usa la base real de Postgres y no se debe borrar.
 class ProductoCambiosTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_crear_editar_y_eliminar_quedan_en_el_historial(): void
     {
