@@ -13,27 +13,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Usuarios de prueba para la demostración (contraseña de ejemplo, no usar en producción).
+        // Sin factory: las factories usan Faker, que no se instala en producción.
+        // Se crean primero porque los pedidos y solicitudes de ejemplo necesitan un dueño.
+        $usuarios = [
+            ['name' => 'Administrador Bochito', 'email' => 'admin@bochito.test', 'is_admin' => true],
+            ['name' => 'Cliente de prueba', 'email' => 'cliente@bochito.test', 'is_admin' => false],
+        ];
+
+        foreach ($usuarios as $u) {
+            if (! User::where('email', $u['email'])->exists()) {
+                User::forceCreate($u + ['password' => 'bochito2026', 'email_verified_at' => now()]);
+            }
+        }
+
         $this->call([
             ProductoSeeder::class,
             SolicitudSeeder::class,
         ]);
-
-        // Usuarios de prueba para la demostración (contraseña de ejemplo, no usar en producción)
-        if (!User::where('email', 'admin@bochito.test')->exists()) {
-            User::factory()->create([
-                'name' => 'Administrador Bochito',
-                'email' => 'admin@bochito.test',
-                'password' => 'bochito2026',
-                'is_admin' => true,
-            ]);
-        }
-
-        if (!User::where('email', 'cliente@bochito.test')->exists()) {
-            User::factory()->create([
-                'name' => 'Cliente de prueba',
-                'email' => 'cliente@bochito.test',
-                'password' => 'bochito2026',
-            ]);
-        }
     }
 }

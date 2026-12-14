@@ -7,18 +7,18 @@
     <title>Requerimientos no funcionales - Bochito Envíos y Ventas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="css/estilos.css" />
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="{{ asset('css/estilos.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="css/utilidades.css">
-    <link rel="stylesheet" href="css/tema.css">
-    <script src="js/tema.js"></script>
+    <link rel="stylesheet" href="{{ asset('css/utilidades.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tema.css') }}">
+    <script src="{{ asset('js/tema.js') }}"></script>
   </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-custom-dark sticky-top">
       <div class="container">
         <a class="navbar-brand text-white d-flex align-items-center gap-2" href="{{ route('vochito.inicio') }}">
-          <img src="img/logo.png" alt="Logo Bochito Envíos y Ventas" width="60" height="60" class="rounded-circle d-inline-block align-text-top" />
+          <img src="{{ asset('img/logo.png') }}" alt="Logo Bochito Envíos y Ventas" width="60" height="60" class="rounded-circle d-inline-block align-text-top" />
           <div class="d-flex flex-column lh-sm">
             <span><i class="fa-solid fa-leaf"></i> Bochito</span>
             <small>Comercio local</small>

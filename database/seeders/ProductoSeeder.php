@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -35,21 +36,33 @@ class ProductoSeeder extends Seeder
             'Luis Ramírez', 'Rosa Flores', 'Carlos Torres', 'Elena Gómez', 'Miguel Díaz',
         ];
 
+        // Cada usuario solo ve sus pedidos: se reparten entre el administrador y el cliente de prueba
+        $duenos = User::whereIn('email', ['admin@bochito.test', 'cliente@bochito.test'])
+            ->orderByDesc('is_admin')
+            ->pluck('id')
+            ->all();
+
+        // Sin Faker (es dependencia de desarrollo y no se instala en producción).
+        // firstOrCreate permite correr el seeder en cada despliegue sin duplicar datos.
         foreach ($productos as $i => [$nombre, $precio, $descripcion]) {
-            $producto = Producto::create([
-                'nombre'      => $nombre,
+            $producto = Producto::firstOrCreate(['nombre' => $nombre], [
                 'descripcion' => $descripcion,
                 'precio'      => $precio,
-                'stock'       => fake()->numberBetween(5, 40),
+                'stock'       => random_int(5, 40),
                 'activo'      => true,
             ]);
 
-            Pedido::create([
+            if (! $producto->wasRecentlyCreated) {
+                continue;
+            }
+
+            Pedido::forceCreate([
+                'user_id'     => $duenos ? $duenos[$i % count($duenos)] : null,
                 'cliente'     => $clientes[$i],
                 'producto_id' => $producto->id,
-                'cantidad'    => fake()->numberBetween(1, 5),
-                'entrega'     => now()->addDays(fake()->numberBetween(1, 10))->setTime(fake()->numberBetween(9, 18), 0),
-                'estatus'     => fake()->randomElement(Pedido::ESTATUS),
+                'cantidad'    => random_int(1, 5),
+                'entrega'     => now()->addDays(random_int(1, 10))->setTime(random_int(9, 18), 0),
+                'estatus'     => Pedido::ESTATUS[array_rand(Pedido::ESTATUS)],
             ]);
         }
     }
