@@ -52,6 +52,9 @@ class SolicitudSeeder extends Seeder
         ];
 
         foreach ($solicitudes as $s) {
+            // La solicitud pertenece al mismo usuario que su pedido
+            $s['user_id'] = Pedido::whereKey($s['pedido_id'])->value('user_id');
+
             Solicitud::firstOrCreate(
                 ['po' => $s['po'], 'tipo' => $s['tipo']],
                 $s
