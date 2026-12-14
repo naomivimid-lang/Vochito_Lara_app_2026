@@ -21,12 +21,8 @@ class Solicitud extends Model
         'Rechazada' => 'danger',
     ];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
+        'user_id',
         'pedido_id',
         'tipo',
         'po',
@@ -38,11 +34,6 @@ class Solicitud extends Model
         'fecha_resolucion',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -50,9 +41,13 @@ class Solicitud extends Model
         ];
     }
 
-    /**
-     * Relación con el pedido correspondiente si existe en base de datos.
-     */
+    // Relación con el usuario que creó la solicitud
+    public function usuario()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Relación con el pedido correspondiente
     public function pedido()
     {
         return $this->belongsTo(Pedido::class, 'pedido_id');

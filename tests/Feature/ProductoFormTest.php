@@ -4,13 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Producto;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 // DatabaseTransactions (no RefreshDatabase): phpunit.xml usa la base real de Postgres y no se debe borrar.
 class ProductoFormTest extends TestCase
 {
-    use DatabaseTransactions;
+   use RefreshDatabase;
 
     public function test_switch_activo_apagado_se_conserva_tras_un_error(): void
     {
